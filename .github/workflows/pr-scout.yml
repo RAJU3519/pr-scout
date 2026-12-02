@@ -1,0 +1,29 @@
+name: PR Scout
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build reviewer container
+        run: docker build -t pr-scout .
+      - name: Run reviewer
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          OLLAMA_BASE_URL: ${{ secrets.OLLAMA_BASE_URL }}
+          PRIMARY_MODEL: qwen2.5:3b
+          FALLBACK_MODEL: qwen2.5:1.5b
+        run: |
+          docker run --rm \
+            -e GITHUB_TOKEN -e GITHUB_REPOSITORY -e PR_NUMBER \
+            -e OLLAMA_BASE_URL -e PRIMARY_MODEL -e FALLBACK_MODEL \
+            pr-scout

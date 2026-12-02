@@ -54,3 +54,5 @@ PR event → GitHub Actions → Docker build/run → PyGithub fetches PR/diff �
 
 ## Security notes
 Use least-privilege credentials. Do not run code from PRs in this reviewer. The agent treats diff text as untrusted prompt input, but this is not a complete prompt-injection defence. Human review remains required.
+
+Testing PR Scout review functionality.
